@@ -61,9 +61,10 @@ public class MainActivity extends AppCompatActivity {
         osmConfig.load(this, PreferenceManager.getDefaultSharedPreferences(this));
         osmConfig.setUserAgentValue(getPackageName() + "/1.0");
         File basePath = new File(getCacheDir(), "osmdroid");
-        File tileCache = new File(basePath, "tiles");
+        if (!basePath.exists()) {
+            basePath.mkdirs();
+        }
         osmConfig.setOsmdroidBasePath(basePath);
-        osmConfig.setOsmdroidTileCache(tileCache);
 
         setContentView(R.layout.activity_main);
 
