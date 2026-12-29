@@ -25,7 +25,6 @@ import org.osmdroid.views.MapView;
 import org.osmdroid.views.overlay.Marker;
 
 import java.io.BufferedReader;
-import java.io.File;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -60,11 +59,6 @@ public class MainActivity extends AppCompatActivity {
         Configuration osmConfig = Configuration.getInstance();
         osmConfig.load(this, PreferenceManager.getDefaultSharedPreferences(this));
         osmConfig.setUserAgentValue(getPackageName() + "/1.0");
-        File basePath = new File(getCacheDir(), "osmdroid");
-        if (!basePath.exists()) {
-            basePath.mkdirs();
-        }
-        osmConfig.setOsmdroidBasePath(basePath);
 
         setContentView(R.layout.activity_main);
 
