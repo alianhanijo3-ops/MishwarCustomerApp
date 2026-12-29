@@ -19,6 +19,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import org.json.JSONObject;
 import org.osmdroid.api.IMapController;
 import org.osmdroid.config.Configuration;
+import org.osmdroid.config.IConfigurationProvider;
 import org.osmdroid.tileprovider.tilesource.XYTileSource;
 import org.osmdroid.util.GeoPoint;
 import org.osmdroid.views.MapView;
@@ -56,7 +57,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        Configuration osmConfig = Configuration.getInstance();
+        IConfigurationProvider osmConfig = Configuration.getInstance();
         osmConfig.load(this, PreferenceManager.getDefaultSharedPreferences(this));
         osmConfig.setUserAgentValue(getPackageName() + "/1.0");
 
