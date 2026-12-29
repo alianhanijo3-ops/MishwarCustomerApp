@@ -1,0 +1,87 @@
+name: Build Customer APK
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'gradle'
+
+      - name: Prepare writable Android SDK
+        run: |
+          set -euo pipefail
+          SRC_SDK="/usr/local/lib/android/sdk"
+          DST_SDK="$RUNNER_TEMP/android-sdk"
+          mkdir -p "$DST_SDK"
+
+          if [ -d "$SRC_SDK/cmdline-tools" ]; then
+            cp -r "$SRC_SDK/cmdline-tools" "$DST_SDK/"
+          fi
+          if [ -d "$SRC_SDK/licenses" ]; then
+            cp -r "$SRC_SDK/licenses" "$DST_SDK/"
+          fi
+
+          SDKMANAGER=""
+          for candidate in \
+            "$DST_SDK/cmdline-tools/latest/bin/sdkmanager" \
+            "$DST_SDK/cmdline-tools/16.0/bin/sdkmanager"; do
+            if [ -f "$candidate" ]; then
+              SDKMANAGER="$candidate"
+              break
+            fi
+          done
+
+          if [ -z "$SDKMANAGER" ]; then
+            SDKMANAGER=$(find "$DST_SDK" -name "sdkmanager" -type f | head -n 1)
+          fi
+
+          echo "ANDROID_HOME=$DST_SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$DST_SDK" >> "$GITHUB_ENV"
+
+          yes | "$SDKMANAGER" --sdk_root="$DST_SDK" --licenses > /dev/null || true
+          "$SDKMANAGER" --sdk_root="$DST_SDK" \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
+
+      - name: Ensure Gradle wrapper is runnable
+        run: |
+          set -euo pipefail
+          if [ ! -f "gradle/wrapper/gradle-wrapper.jar" ]; then
+            mkdir -p gradle/wrapper
+            curl -fsSL -o gradle/wrapper/gradle-wrapper.jar \
+              "https://raw.githubusercontent.com/gradle/gradle/v8.7.0/gradle/wrapper/gradle-wrapper.jar"
+          fi
+          if [ -f "gradlew" ]; then
+            chmod +x gradlew
+          fi
+
+      - name: Build Debug APK
+        env:
+          ANDROID_HOME: ${{ env.ANDROID_HOME }}
+          ANDROID_SDK_ROOT: ${{ env.ANDROID_SDK_ROOT }}
+        run: |
+          set -euo pipefail
+          if [ -x "./gradlew" ] && [ -f "gradle/wrapper/gradle-wrapper.jar" ]; then
+            ./gradlew assembleDebug --stacktrace
+          else
+            gradle assembleDebug --stacktrace
+          fi
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: CustomerApp-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
