@@ -20,7 +20,7 @@ import org.json.JSONObject;
 import org.osmdroid.api.IMapController;
 import org.osmdroid.config.Configuration;
 import org.osmdroid.config.IConfigurationProvider;
-import org.osmdroid.tileprovider.tilesource.XYTileSource;
+import org.osmdroid.tileprovider.tilesource.TileSourceFactory;
 import org.osmdroid.util.GeoPoint;
 import org.osmdroid.views.MapView;
 import org.osmdroid.views.overlay.Marker;
@@ -69,20 +69,7 @@ public class MainActivity extends AppCompatActivity {
         btnCallDriver = findViewById(R.id.btnCallDriver);
         mapView = findViewById(R.id.mapView);
 
-        XYTileSource googleLikeTiles = new XYTileSource(
-                "CartoVoyager",
-                0,
-                20,
-                256,
-                ".png",
-                new String[]{
-                        "https://a.basemaps.cartocdn.com/rastertiles/voyager/",
-                        "https://b.basemaps.cartocdn.com/rastertiles/voyager/",
-                        "https://c.basemaps.cartocdn.com/rastertiles/voyager/"
-                }
-        );
-
-        mapView.setTileSource(googleLikeTiles);
+        mapView.setTileSource(TileSourceFactory.MAPNIK);
         mapView.setMultiTouchControls(true);
         mapView.setBuiltInZoomControls(false);
         mapView.setUseDataConnection(true);
