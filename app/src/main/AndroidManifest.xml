@@ -6,9 +6,9 @@
 
     <application
         android:allowBackup="true"
-        android:label="تتبع السائق"
+        android:label="تطبيق التوصيل"
         android:supportsRtl="true"
-        android:theme="@style/Theme.MaterialComponents.Light.DarkActionBar">
+        android:theme="@style/Theme.MaterialComponents.Light.NoActionBar">
         <activity
             android:name=".MainActivity"
             android:exported="true">
